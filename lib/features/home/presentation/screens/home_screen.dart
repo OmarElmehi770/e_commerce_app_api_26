@@ -49,7 +49,7 @@ class HomeScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Search Bar
+            // Search
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Container(
