@@ -1,5 +1,5 @@
 import 'package:ecommerce_app_api_26/core/theme/app_theme.dart';
-import 'package:ecommerce_app_api_26/features/home/presentation/screens/home_screen.dart';
+import 'package:ecommerce_app_api_26/features/main_wrapper/presentation/screens/main_wrapper.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const HomeScreen(),
+      home: const MainWrapper(),
     );
   }
 }

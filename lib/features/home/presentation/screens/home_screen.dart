@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app_api_26/features/home/presentation/widgets/product_card.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -16,24 +17,42 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     getProducts();
+    getFavorites();
   }
 
   void getProducts() {
     productsReference = FirebaseFirestore.instance.collection("products");
   }
 
+  late List favorites;
+  bool loading = true;
+
+  void getFavorites() async {
+    String userId = FirebaseAuth.instance.currentUser!.uid;
+    favorites = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(userId)
+        .get()
+        .then((snapshot) {
+          return snapshot.get('favorites') as List;
+        });
+    setState(() {
+      loading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> dummyProducts = List.generate(
-      10,
-      (index) => {
-        'id': index,
-        'title': 'Product ${index + 1}',
-        'description': 'Modern design for daily life',
-        'price': (index + 1) * 20.0,
-        'image': 'https://via.placeholder.com/150',
-      },
-    );
+    // final List<Map<String, dynamic>> dummyProducts = List.generate(
+    //   10,
+    //   (index) => {
+    //     'id': index,
+    //     'title': 'Product ${index + 1}',
+    //     'description': 'Modern design for daily life',
+    //     'price': (index + 1) * 20.0,
+    //     'image': 'https://via.placeholder.com/150',
+    //   },
+    // );
 
     TextEditingController _nameController = TextEditingController(),
         _descriptionController = TextEditingController(),
@@ -159,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: FutureBuilder(
                 future: productsReference.get(),
                 builder: (context, asyncSnapshot) {
-                  if (!asyncSnapshot.hasData) {
+                  if (!asyncSnapshot.hasData || loading) {
                     return CircularProgressIndicator();
                   }
                   return GridView.builder(
@@ -176,10 +195,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final product = asyncSnapshot.data!.docs[index].data();
                       return ProductCard(
+                        id: asyncSnapshot.data!.docs[index].id,
                         title: product['name'],
                         price: product['price'],
                         description: product['description'],
                         image: product['image_url'],
+                        isFavorite: favorites.contains(
+                          asyncSnapshot.data!.docs[index].id,
+                        ),
                       );
                     },
                   );

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthApi {
@@ -13,9 +14,17 @@ class AuthApi {
   }
 
   Future<void> signup(String name, String email, String password) async {
-    FirebaseAuth.instance.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    UserCredential? userCredential = await FirebaseAuth.instance
+        .createUserWithEmailAndPassword(email: email, password: password);
+
+    if (userCredential == null || userCredential.user == null) {
+      print("Sign up went wrong");
+      return;
+    }
+
+    FirebaseFirestore.instance
+        .collection('users')
+        .doc(userCredential.user!.uid)
+        .set({'email': email});
   }
 }
