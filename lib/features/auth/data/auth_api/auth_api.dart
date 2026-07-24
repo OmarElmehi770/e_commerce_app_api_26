@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:ecommerce_app_api_26/core/storage/storage_helper.dart';
 import 'package:ecommerce_app_api_26/features/auth/data/models/request/login_request_model.dart';
 import 'package:ecommerce_app_api_26/features/auth/data/models/request/signup_request_model.dart';
 import 'package:ecommerce_app_api_26/features/auth/data/models/response/login_error_model.dart';
@@ -29,6 +30,7 @@ class AuthApi {
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       LoginResponseModel tokenModel = LoginResponseModel.fromJson(json);
+      StorageHelper.saveToken(tokenModel.accessToken!);
       return tokenModel;
     } else {
       LoginErrorModel errorModel = LoginErrorModel.fromJson(json);

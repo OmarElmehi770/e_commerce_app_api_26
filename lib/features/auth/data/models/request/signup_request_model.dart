@@ -2,7 +2,6 @@ class SignupRequestModel {
   String? name;
   String? email;
   String? password;
-  String? avatar= "https://products_api.lorem.space/image/face?w=640&h=480";
 
   SignupRequestModel({this.name, this.email, this.password});
 
@@ -11,7 +10,7 @@ class SignupRequestModel {
     data['name'] = name;
     data['email'] = email;
     data['password'] = password;
-    data['avatar'] = avatar;
+    data['avatar'] = "https://i.imgur.com/LDOO4Qs.jpg";
     return data;
   }
 }

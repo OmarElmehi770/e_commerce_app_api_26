@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class ProductCard extends StatelessWidget {
-  final String title;
-  final double price;
-  final String description;
+  final String? title;
+  final num? price;
+  final String? description;
   final String image;
 
   const ProductCard({
@@ -31,55 +31,90 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // الجزء العلوي (الصورة)
           Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.blue.shade50, Colors.blue.shade100],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: Stack(
-                children: [
-                  const Center(child: Icon(Icons.shopping_bag_outlined, size: 40, color: Colors.blue)),
-                  PositionBag(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.favorite_border, size: 18, color: Colors.red),
+            flex: 12, // التحكم في نسبة الصورة للكارت
+            child: Stack(
+              children: [
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20),
                     ),
                   ),
-                ],
-              ),
+                  child: ClipRRect(
+                    // لقص زوايا الصورة لتناسب الكارت
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                    child: Image.network(
+                      image,
+                      fit: BoxFit.cover, // أهم تعديل لشكل الصور
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: const Icon(
+                          Icons.broken_image,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // زر المفضلة
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.9),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: Colors.black12, blurRadius: 4),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.favorite,
+                      size: 18,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+
+          // الجزء السفلي (البيانات)
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  title ?? "No Title",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    height: 1.2,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  description,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  maxLines: 1,
+                  description ?? "",
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey.shade500,
+                    height: 1.1,
+                  ),
+                  maxLines: 2, // وصف أطول شوية بيخلي الشكل أجمل
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -87,17 +122,30 @@ class ProductCard extends StatelessWidget {
                       '\$$price',
                       style: const TextStyle(
                         color: Colors.blue,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
                       ),
                     ),
+                    // زر الإضافة (Add Button)
                     Container(
-                      padding: const EdgeInsets.all(4),
+                      height: 32,
+                      width: 32,
                       decoration: BoxDecoration(
                         color: Colors.blue,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.blue.withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                      child: const Icon(Icons.add, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ],
                 ),
@@ -107,17 +155,5 @@ class ProductCard extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class PositionBag extends StatelessWidget {
-  final double? top;
-  final double? right;
-  final Widget child;
-  const PositionBag({super.key, this.top, this.right, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(top: top, right: right, child: child);
   }
 }

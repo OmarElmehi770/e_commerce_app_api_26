@@ -11,3 +11,4 @@ class LoginRequestModel {
     return data;
   }
 }
+
